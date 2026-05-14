@@ -123,6 +123,49 @@ router.get('/stu/insert', async function(req, res){
     }
     res.render('index', {title: '학생입력', pageName:'haksa/students_insert.ejs', code});
 });
+
+// 학생등록
+router.post('/stu/insert', async function(req, res){
+    const scode=req.body.scode;
+    const sname=req.body.sname;
+    const dept=req.body.dept;
+    const birthday=req.body.birthday;
+    const year=req.body.year;
+    const pcode=req.body.pcode;
+    console.log(scode, sname, dept, birthday, year, pcode);
+    let con;
+    try{
+        con = await getConnection();
+        sql = "insert into students(scode, sname, dept, birthday, year, advisor)";
+        sql +=" values(:scode, :sname, :dept, to_date(:birthday, 'YYYY-MM-DD'), :year, :pcode)";
+        console.log(sql);
+        await con.execute(sql, {scode, sname, dept, birthday, year, pcode}, {autoCommit:true});
+        res.sendStatus(200);
+    }catch(err){
+        console.log(err);
+    }finally{
+        if(con) await con.close();
+    }
+});
+
+//학생 삭제
+router.post('/stu/delete', async function(req, res){
+    let con;
+    const scode=req.body.scode;
+    try{
+        con = await getConnection();
+        const sql=`delete from students where scode=${scode}`;
+        console.log(sql);
+        await con.execute(sql, {}, {autoCommit:true});
+        res.sendStatus(200);
+    }catch(err){
+        res.sendStatus(500);
+        console.log(err);
+    }finally{
+        if(con) await con.close();
+    }
+});
+
 //학생입력 페이지 이동
 router.get("/stu/insert", function(req, res){
     res.reader('index', {title:'학생등록', pageName:'haksa/students_insert.ejs'})
