@@ -4,7 +4,7 @@ async function getConnection(){
     let connection;
     try{
         connection = await oracledb.getConnection({
-            user:'user106',
+            user:'user06',
             password:'pass',
             connectionString:'localhost:1521/xe'
         });

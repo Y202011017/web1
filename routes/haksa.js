@@ -3,6 +3,7 @@ var router = express.Router();
 const { getConnection } = require('../connect');
 const oracledb = require('oracledb');
 const { autoCommit } = require('oracledb');
+const { format } = require('morgan');
 
 /* 교수페이지이동 */
 router.get('/pro', function (req, res, next) {
@@ -90,6 +91,42 @@ router.get('/stu', function (req, res, next) {
     res.render('index', { title: '학생관리', pageName: 'haksa/students.ejs' });
 });
 
+//학생 데이터 출력
+router.get('/stu/list.json',async function(req, res){
+    let con;
+    try{
+        con = await getConnection();
+        let sql="select * from view_students";
+        const result=await con.execute(sql, {}, {outFormat:oracledb.OUT_FORMAT_OBJECT});
+        console.log(result.rows)
+        res.send(result.rows)
+    }catch(err){
+        console.log(err);
+    }finally{
+        if(con) await con.close();
+    }
+});
+//학생 등록페이지
+router.get('/stu/insert', async function(req, res){
+    let con;
+    let code;
+    try{
+        const con = await getConnection();
+        const sql="select max(scode)+1 from students";
+        const result = await con.execute(sql);
+        code = result.rows[0][0];
+        console.log(code);
+    }catch(err){
+        console.log(err);
+    }finally{
+        if(con) con.close();
+    }
+    res.render('index', {title: '학생입력', pageName:'haksa/students_insert.ejs', code});
+});
+//학생입력 페이지 이동
+router.get("/stu/insert", function(req, res){
+    res.reader('index', {title:'학생등록', pageName:'haksa/students_insert.ejs'})
+})
 /* 강좌페이지이동 */
 router.get('/cou', function (req, res, next) {
     res.render('index', { title: '강좌관리', pageName: 'haksa/courses.ejs' });
